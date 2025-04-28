@@ -33,7 +33,10 @@ class MathDataset(Dataset):
         r"""Save raw and processed results to a file."""
         os.makedirs(output_dir, exist_ok=True)
         output_dir = Path(output_dir)
-        save_path = output_dir / f"{self.name}.jsonl"
+        if "begin" not in self.task_config and "end" not in self.task_config:    
+            save_path = output_dir / f"{self.name}.jsonl"
+        else:
+            save_path = output_dir / f"{self.name}_{self.task_config['begin']}_{self.task_config['end']}.jsonl"
 
         with open(save_path, "wb") as save_file:
             for sample in results:
