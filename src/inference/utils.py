@@ -43,6 +43,9 @@ class GenerationConfig:
     api_key: str = "EMPTY"
     output_dir: str = "outputs"
     baseline: bool = False
+    data_path: str = None
+    begin: int = None
+    end: int = None
 
     def __post_init__(self):
         r"""Ensure stop tokens are set."""

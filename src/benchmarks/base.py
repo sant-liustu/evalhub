@@ -58,9 +58,9 @@ class Dataset(ABC):
             os.environ.get("EVALHUB_CACHE_DIR", Path.home() / ".cache" / "evalhub")
         )
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        if not self.load_cache() or reload:
-            self.load_tasks()
-            self.save_cache()
+        # if not self.load_cache() or reload:
+        #     self.load_tasks()
+        #     self.save_cache()
 
     @property
     def system_prompt(self) -> Optional[str]:

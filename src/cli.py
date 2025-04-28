@@ -34,18 +34,28 @@ def cli():
     multiple=True,
     help="Additional sampling parameters in format: key=value",
 )
-def run(model, tasks, output_dir, sampling_param, system_prompt):
+@click.option(
+    "--task-param",
+    "-tp",
+    multiple=True,
+    help="Additional sampling parameters in format: key=value",
+)
+def run(model, tasks, output_dir, sampling_param, task_param, system_prompt):
     r"""Run evaluation on a model with specified dataset."""
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     sampling_params = parse_sampling_params(sampling_param)
+    task_params = parse_sampling_params(task_param)
     console.print("[blue]Setting sampling parameters:[/blue]")
     for key, value in sampling_params.items():
+        console.print(f"  [cyan]{key}:[/cyan] {value}")
+    console.print("[blue]Setting task parameters:[/blue]")
+    for key, value in task_params.items():
         console.print(f"  [cyan]{key}:[/cyan] {value}")
 
     # Execute generation with model parameters
     for task in tasks.split(","):
         console.print(f"[bold green]Running evaluation on {task} task[/bold green]")
-        gen(model, task, output_dir, sampling_params, system_prompt)
+        gen(model, task, output_dir, sampling_params, task_params, system_prompt)
 
 
 @cli.command()

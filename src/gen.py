@@ -37,6 +37,7 @@ def gen(
     ds_name: str,
     output_dir: str,
     sampling_params: dict,
+    task_params: dict,
     system_prompt: Optional[str] = None,
 ) -> None:
     r"""Generate results for a given model and dataset."""
@@ -48,6 +49,13 @@ def gen(
             dataset.config[key] = value
         except KeyError:
             logger.warning(f"Parameter {key} not supported!")
+    for key, value in task_params.items():
+        try:
+            dataset.task_config[key] = value
+        except KeyError:
+            logger.warning(f"Parameter {key} not supported!")
+    logger.info(f"Successfully loaded {ds_name} task config: {dataset.task_config}, sampling_params: {dataset.config}")
+    dataset.load_tasks()
     logger.info(f"Successfully loaded {ds_name} dataset, length: {len(dataset)}")
     if system_prompt == "":
         system_prompt = None
