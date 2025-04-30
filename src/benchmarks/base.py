@@ -53,6 +53,7 @@ class Dataset(ABC):
         self.tasks: Dict[str, Task] = {}
         self.groundtruth: Dict[str, GroundTruth] = {}
         self.config = DEFAULT_GENERATION_CONFIG
+        self.task_config: Dict[str, Any] = {}
         self.meta_data: Dict[str, Any] = meta_data or {}
         self.cache_dir = Path(
             os.environ.get("EVALHUB_CACHE_DIR", Path.home() / ".cache" / "evalhub")

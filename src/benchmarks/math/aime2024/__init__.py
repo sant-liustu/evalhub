@@ -7,9 +7,9 @@ from src.benchmarks.config import DATASET_HUB
 from src.benchmarks.math.base import MathDataset
 
 AIME2024_CONFIG = {
-    "temperature": 0.0,
+    "temperature": 0.6,
     "top_p": 0.95,
-    "max_tokens": 2048,
+    "max_tokens": 16384,
 }
 
 

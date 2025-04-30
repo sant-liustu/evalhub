@@ -1,0 +1,45 @@
+description: Qwen_Eval
+
+target:
+  service: sing
+  name: whitney06
+  workspace_name: rlfoundationws
+
+environment:
+  image: rocm6.4:vllm-0.8.3-patch-ubuntu-22.04
+  # image: xiao-vllm-0.8.2-patch-ubuntu-22.04:20250408
+  registry: rlfoundation.azurecr.io
+  setup:
+    - sudo apt update
+    - sudo apt install -y git cmake ccache rsync
+    - pip3 install ray
+
+code:
+  # local directory of the code. this will be uploaded to the server.
+  local_dir: $CONFIG_DIR
+
+storage:
+  shared_datastore:
+    storage_account_name: rlfstorage4msraml
+    container_name: shared
+    mount_dir: /data/Blob_CentCA
+
+env_defaults:
+  NODES: 1
+  GPUS: 8
+
+jobs:
+  - name: math_rollout
+    identity: managed
+    tags: [Project_Name:V3toR1,ProjectID:PRJ-0591-A41,Experiment:test_MI300]
+    submit_args: 
+      env:
+        _AZUREML_SINGULARITY_JOB_UAI: /subscriptions/092ec785-8dac-4a94-8dc2-8c92e558f797/resourcegroups/RLfoundation/providers/Microsoft.ManagedIdentity/userAssignedIdentities/rlfoundation_uai
+        RSLEX_DNS_RESOLUTION_CONCURRENCY: 1000
+    sku: ${NODES}x192G${GPUS}-MI300X-IB-xGMI@westcentralus
+    process_count_per_node: 1
+    sla_tier: Premium
+    priority: high
+    command:
+    - pwd
+    - sleep infinity

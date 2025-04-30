@@ -13,7 +13,7 @@ MATH_RL_SAMPLE_CONFIG = {
 }
 
 MATH_RL_TASK_CONFIG = {
-    "data_path": "/data/Blob_CentCA/xumeng/data/llm_post/rl_math_dedup/Merged-v1",
+    "data_path": "",
     "begin": 0,
     "end": 1000
 }
