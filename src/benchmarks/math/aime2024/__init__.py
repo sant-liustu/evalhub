@@ -12,6 +12,10 @@ AIME2024_CONFIG = {
     "max_tokens": 16384,
 }
 
+AIME2024_TASK_CONFIG = {
+    "split": "train",
+}
+
 
 class AIME2024Dataset(MathDataset):
     """Dataset class for AIME2024 problems."""
@@ -20,18 +24,30 @@ class AIME2024Dataset(MathDataset):
         super().__init__(name)
         for key, value in AIME2024_CONFIG.items():
             self.config[key] = value
+        for key, value in AIME2024_TASK_CONFIG.items():
+            self.task_config[key] = value
 
     def load_tasks(self):
         r"""Load tasks from AIME2024 dataset."""
-        dataset = load_dataset(DATASET_HUB[self.name], split="train")
+        split = self.task_config["split"]
+        dataset = load_dataset(DATASET_HUB[self.name], split=split)
+        self.task_dict = {}
         for _, item in enumerate(dataset):
+            task_id = f"{self.name}/{split}/{item['id']}"
+            prompt = self.format_prompt(item)
+            answer = item["answer"]
+            self.task_dict[task_id] = {
+                "prompt": prompt,
+                "groundtruth": answer,
+            }
+            
             task = Task(
-                task_id=f"AIME2024/{item['id']}",
-                prompt=self.format_prompt(item),
+                task_id=task_id,
+                prompt=prompt,
             )
             groundtruth = GroundTruth(
-                task_id=f"AIME2024/{item['id']}",
-                answer=item["answer"],
+                task_id=task_id,
+                answer=answer,
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)

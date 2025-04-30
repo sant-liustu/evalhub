@@ -27,6 +27,8 @@ storage:
 env_defaults:
   NODES: 1
   GPUS: 8
+  MODEL: deepseek-ai/DeepSeek-R1-Distill-Qwen-32B
+  OUTPUT_DIR: <YOUR_OUTPUT_DIR>
 
 jobs:
   - name: math_rollout
@@ -42,4 +44,9 @@ jobs:
     priority: high
     command:
     - pwd
+    - pip install -r requirements.txt
+    - pip install -e ".[dev]"
+    - pip install setuptools
+    - nohup bash serve.sh ${MODEL} ${GPUS} > vllm_server.log 2>&1 &
+    - bash infer_math_benchmark_test.sh ${MODEL} ${OUTPUT_DIR}
     - sleep infinity

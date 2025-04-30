@@ -12,6 +12,10 @@ MATH500_CONFIG = {
     "max_tokens": 2048,
 }
 
+MATH500_TASK_CONFIG = {
+    "split": "test",
+}
+
 
 class Math500Dataset(MathDataset):
     """Dataset class for Math500 problems."""
@@ -20,18 +24,29 @@ class Math500Dataset(MathDataset):
         super().__init__(name)
         for key, value in MATH500_CONFIG.items():
             self.config[key] = value
+        for key, value in MATH500_TASK_CONFIG.items():
+            self.task_config[key] = value
 
     def load_tasks(self):
         r"""Load tasks from Math500 dataset."""
-        dataset = load_dataset(DATASET_HUB[self.name], split="test")
+        split = self.task_config["split"]
+        dataset = load_dataset(DATASET_HUB[self.name], split=split)
+        self.task_dict = {}
         for i, item in enumerate(dataset):
+            task_id = f"{self.name}/{split}/{i}"
+            prompt = self.format_prompt(item)
+            answer = item["answer"]
+            self.task_dict[task_id] = {
+                "prompt": prompt,
+                "groundtruth": answer,
+            }
             task = Task(
-                task_id=f"MATH500/{i}",
-                prompt=self.format_prompt(item),
+                task_id=task_id,
+                prompt=prompt,
             )
             groundtruth = GroundTruth(
-                task_id=f"MATH500/{i}",
-                answer=item["answer"],
+                task_id=task_id,
+                answer=answer,
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)

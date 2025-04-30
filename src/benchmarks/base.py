@@ -1,6 +1,8 @@
 import hashlib
 import json
 import os
+import math
+import numpy as np
 import pickle
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -146,3 +148,31 @@ class Dataset(ABC):
     def add_groundtruth(self, groundtruth: GroundTruth):
         r"""Add a groundtruth to the dataset."""
         self.groundtruth[groundtruth.task_id] = groundtruth
+
+    def pass_at_k(self, n_samples: int, n_correct: int) -> float:
+        r"""Calculate pass rate at k."""
+        def _pass_at_k(n, c, k):
+            """
+            :param n: total number of samples
+            :param c: number of correct samples
+            :param k: k in pass@$k$
+            """
+            if n - c < k:
+                return 1.0
+            return float(1.0 - np.prod(1.0 - k / np.arange(n - c + 1, n + 1)))
+        
+        passk_scores = {}
+        if n_samples <= 0:
+            return passk_scores
+        k = n_samples
+        is_power_of_2 = n_samples == 2 ** (int(math.log2(n_samples)))
+        while k > 0:
+            # calculate pass @ k
+            pass_k = _pass_at_k(n_samples, n_correct, k)
+            passk_scores[f"{k=}"] = pass_k
+            # corner case: when N is not a power of 2
+            if not is_power_of_2 and k == n_samples:
+                k = 2 ** (int(math.log2(n_samples)))
+            else:
+                k = k // 2
+        return passk_scores

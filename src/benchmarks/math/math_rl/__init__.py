@@ -31,7 +31,8 @@ class MathRLDataset(MathDataset):
     def load_tasks(self):
         r"""Load tasks from MathRL dataset."""
         dataset = load_from_disk(self.task_config["data_path"])
-        dataset = dataset.select(range(self.task_config["begin"], self.task_config["end"]))
+        if "begin" in self.task_config and "end" in self.task_config:
+            dataset = dataset.select(range(self.task_config["begin"], self.task_config["end"]))
         for i, item in enumerate(dataset):
             task_id = f"{item['data_source']}/{item['split']}/{item['index']}"
             task = Task(

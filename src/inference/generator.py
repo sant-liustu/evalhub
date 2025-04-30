@@ -1,3 +1,4 @@
+import time
 import asyncio
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -18,6 +19,42 @@ class LLMGenerator:
         self.config = config
         self.client = OpenAICompletion(config.base_url, config.api_key)
         self.system_prompt = system_prompt
+        self.check_server_status()
+        self.client.init_async_client(config.base_url, config.api_key)
+
+    def check_server_status(self) -> bool:
+        r"""Check if the server is reachable."""
+        check_interval = 10
+        max_retries = 6 * 60
+        is_ready = False
+        t0 = time.time()
+        messages = (
+            [{"role": "user", "content": "Hello World!"}]
+        )
+        while not is_ready and max_retries > 0:
+            max_retries -= 1
+            try:
+                response = self.client.sync_completion(
+                    is_chat=self.config.is_chat,
+                    model_name=self.config.model_name,
+                    prompt=messages,
+                    temperature=0,
+                    max_tokens=10
+                )
+                if response is None or len(response) == 0:
+                    is_ready = False
+                else:
+                    is_ready = True
+            except Exception as e:
+                is_ready = False
+            # Wait
+            if not is_ready:
+                logger.error(f"Server not ready. Wait for {int(time.time() - t0)} seconds")
+                time.sleep(check_interval)
+        if is_ready:
+            logger.info("Server is ready.")
+        else:
+            logger.error("Server is not ready after multiple attempts.")
 
     async def generate_sample(
         self, task_id: str, prompt: str, sample_id: int

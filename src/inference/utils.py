@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Union
 
-from openai import AsyncOpenAI
+import time
+import requests
+from openai import AsyncOpenAI, Client
 
 from src.utils.logger import logger
 
@@ -43,9 +45,6 @@ class GenerationConfig:
     api_key: str = "EMPTY"
     output_dir: str = "outputs"
     baseline: bool = False
-    data_path: str = None
-    begin: int = None
-    end: int = None
 
     def __post_init__(self):
         r"""Ensure stop tokens are set."""
@@ -77,7 +76,55 @@ class OpenAICompletion:
 
     def __init__(self, base_url: str, api_key: str) -> None:
         r"""Initialize the AsyncOpenAI client."""
+        self.sync_client = Client(base_url=base_url, api_key=api_key)
+    
+    def init_async_client(self, base_url: str, api_key: str) -> None:
         self.client = AsyncOpenAI(base_url=base_url, api_key=api_key)
+
+    def sync_completion(
+        self,
+        is_chat: bool,
+        prompt: Union[str, List[Dict[str, str]]],
+        model_name: str = "Qwen/Qwen2.5-Coder-7B-Instruct",
+        temperature: float = 0.2,
+        max_tokens: int = 3072,
+        top_p: float = 0.95,
+        frequency_penalty: float = 0,
+        presence_penalty: float = 0,
+        stop: Optional[List[str]] = None,
+        timeout: int = 1800,
+        extra_body: Dict = None,
+    ) -> str:
+        r"""Execute a completion request, supporting both chat and text completion."""
+        if stop is None:
+            stop = DEFAULT_CHAT_STOP_TOKENS if is_chat else DEFAULT_TEXT_STOP_TOKENS
+
+        try:
+            params = {
+                "model": model_name,
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+                "top_p": top_p,
+                "frequency_penalty": frequency_penalty,
+                "presence_penalty": presence_penalty,
+                "stop": stop,
+                "timeout": timeout,
+                **(extra_body or {}),
+            }
+
+            if is_chat:
+                response = self.sync_client.chat.completions.create(messages=prompt, **params)
+                if response.choices[0].finish_reason == "length":  # FIXME: maybe hallucination
+                    logger.warning(f"Max tokens exceeded:\n{response.choices[0].message.content}")
+                return response.choices[0].message.content
+            else:
+                response = self.sync_client.completions.create(prompt=prompt, **params)
+                return response.choices[0].text
+
+        except Exception as e:
+            logger.error(f"API call failed: {str(e)}")
+            return ""
+
 
     async def completion(
         self,
