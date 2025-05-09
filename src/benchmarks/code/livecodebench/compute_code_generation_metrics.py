@@ -15,7 +15,7 @@ from src.benchmarks.code.livecodebench.pass_k_utils import compute_metrics_from_
 from src.benchmarks.code.livecodebench.testing_util import run_test
 from src.utils.logger import logger
 
-sys.set_int_max_str_digits(50000)
+# sys.set_int_max_str_digits(50000)
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 

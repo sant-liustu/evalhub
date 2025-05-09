@@ -1,3 +1,4 @@
+from rich.console import Console
 from rich.progress import (
     BarColumn,
     MofNCompleteColumn,
@@ -11,6 +12,7 @@ from rich.progress import (
 
 
 def get_progress_bar() -> Progress:
+    console = Console(force_terminal=True)
     progress = Progress(
         SpinnerColumn(),
         TextColumn("[bold blue]{task.description}"),
@@ -19,5 +21,7 @@ def get_progress_bar() -> Progress:
         MofNCompleteColumn(),
         TimeElapsedColumn(),
         TimeRemainingColumn(),
+        console=console,
+        refresh_per_second=0.03
     )
     return progress
