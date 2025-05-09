@@ -27,11 +27,12 @@ class DAPODataset(MathDataset):
             self.config[key] = value
         self.task_config = DAPO_TASK_CONFIG
 
-    @property
-    def system_prompt(self):
-        r"""Get system prompt for the dataset."""
-        system = """Your role as an assistant involves thoroughly exploring questions through a systematic long thinking process before providing the final precise and accurate solutions. This requires engaging in a comprehensive cycle of analysis, summarizing, exploration, reassessment, reflection, backtracing, and iteration to develop well-considered thinking process. Please structure your response into two main sections: Thought and Solution. In the Thought section, detail your reasoning process. Each step should include detailed considerations such as analyzing questions, summarizing relevant findings, brainstorming new ideas, verifying the accuracy of the current steps, refining any errors, and revisiting previous steps. In the Solution section, based on various attempts, explorations, and reflections from the Thought section, systematically present the final solution that you deem correct. The solution should remain a logical, accurate, concise expression style and detail necessary step needed to reach the conclusion."""
-        return system
+    # @property
+    # def system_prompt(self):
+    #     r"""Get system prompt for the dataset."""
+    #     # R1 template
+    #     system = """A conversation between User and Assistant. The User asks a question, and the Assistant solves it. The Assistant first thinks about the reasoning process in the mind and then provides the User with the answer. The reasoning processis enclosed within <think> </think> and answer is enclosed within <answer> </answer> tags, respectively, i.e., <think> reasoning process here </think> <answer> answer here </answer>.\nUser: {question}\nAssistant: <think>"""
+    #     return system
 
     def load_tasks(self):
         r"""Load tasks from DAPO dataset."""
