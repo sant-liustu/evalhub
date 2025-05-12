@@ -8,8 +8,10 @@ from src.benchmarks.math.minerva import MinervaDataset
 from src.benchmarks.math.gsm8k import GSM8KDataset
 from src.benchmarks.math.hendrycks_math import HendrycksMathDataset
 from src.benchmarks.math.math500 import Math500Dataset
+from src.benchmarks.math.olymmath import OlymMATHDataset
 from src.benchmarks.math.math_rl import MathRLDataset
 from src.benchmarks.math.dapo import DAPODataset
+from src.benchmarks.math.math24o import Math24oDataset
 
 DATASET_MAP = {
     "humaneval": HumanEvalDataset,
@@ -22,11 +24,16 @@ DATASET_MAP = {
     "aime2025": AIME2025Dataset,
     "amc23": AMC23Dataset,
     "minerva": MinervaDataset,
+    "olymmath": OlymMATHDataset,
+    "math24o": Math24oDataset,
     "bigcodebench": BigCodeBenchDataset,
     "math_rl": MathRLDataset,
     "dapo": DAPODataset,
 }
 
-EVALUATE_DATASETS = {"gsm8k", "hendrycks_math", "livecodebench", "math500", "aime2024", "aime2025", "amc23", "minerva", "math_rl", "dapo"}
+EVALUATE_DATASETS = {
+    "gsm8k", "hendrycks_math", "livecodebench", "math500", "aime2024", "aime2025", "amc23",
+    "minerva", "olymmath", "math24o", "math_rl", "dapo"
+}
 
 THIRD_PARTY_DATASETS = {"humaneval", "mbpp", "bigcodebench"}

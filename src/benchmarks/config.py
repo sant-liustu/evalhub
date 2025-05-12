@@ -11,4 +11,5 @@ DATASET_HUB = {
     "amc23": "math-ai/amc23",
     "minerva": "math-ai/minervamath",
     "bigcodebench": "bigcode/bigcodebench",
+    "olymmath": "RUC-AIBOX/OlymMATH",
 }

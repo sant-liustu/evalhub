@@ -91,19 +91,25 @@ class MathDataset(Dataset):
             sample_summary.update(passk_scores)
             score_summary[task_id] = sample_summary
         
-        avg_passk_scores = {}
-        for k in passk_scores_list[0].keys():
-            avg_passk_scores[k] = sum(
-                passk_scores[k] for passk_scores in passk_scores_list
-            ) / len(passk_scores_list)
-        score_summary["average_pass_at_k"] = avg_passk_scores
-        print("Average pass_at_k scores:", avg_passk_scores)
-        
-        # Save responses and summary    
+        # Save responses    
         save_df = pd.DataFrame(save_data)
         save_df.to_parquet(save_path, index=False)
-        with open(summary_save_path, "w", encoding="utf-8") as f:
-            json.dump(score_summary, f, indent=4)
+
+        # Save summary
+        try:
+            print("Calculating average pass_at_k scores...")
+            avg_passk_scores = {}
+            for k in passk_scores_list[0].keys():
+                avg_passk_scores[k] = sum(
+                    passk_scores[k] for passk_scores in passk_scores_list if k in passk_scores
+                ) / len(passk_scores_list)
+            score_summary["average_pass_at_k"] = avg_passk_scores
+            print("Average pass_at_k scores:", avg_passk_scores)
+            with open(summary_save_path, "w", encoding="utf-8") as f:
+                json.dump(score_summary, f, indent=4)
+        except Exception as e:
+            print("Error calculating average pass_at_k scores:", e)
+        
         return save_path
 
     def evaluate(self, solution: PathLike, output_dir: PathLike) -> Tuple[int, int, float]:

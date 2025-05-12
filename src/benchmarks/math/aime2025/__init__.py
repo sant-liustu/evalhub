@@ -14,6 +14,7 @@ AIME2025_CONFIG = {
 
 AIME2025_TASK_CONFIG = {
     "split": "test",
+    "subsets": ["AIME2025-I", "AIME2025-II"]
 }
 
 
@@ -30,7 +31,7 @@ class AIME2025Dataset(MathDataset):
     def load_tasks(self):
         r"""Load tasks from AIME2025 dataset."""
         split = self.task_config["split"]
-        subsets = ["AIME2025-I", "AIME2025-II"]
+        subsets = self.task_config["subsets"]
         sub_datasets = []
         for s in subsets:
             sub_datasets.append(load_dataset(DATASET_HUB[self.name], s, split=split))
