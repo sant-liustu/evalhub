@@ -8,6 +8,9 @@ export VLLM_USE_V1=1
 export VLLM_USE_TRITON_FLASH_ATTN=1
 
 for i in {1..10}; do
+    ps aux | grep serve_base | awk '{ print $2 }' | xargs -n1 kill -9
+    ps aux | grep serve.sh | awk '{ print $2 }' | xargs -n1 kill -9
+    ps aux | grep vllm | awk '{ print $2 }' | xargs -n1 kill -9
     ps aux | grep multiprocessing.spawn | awk '{ print $2 }' | xargs -n1 kill -9
     vllm serve ${MODEL} --distributed_executor_backend mp -dp ${GPUS} --port 30000
     if [ $? -eq 0 ]; then
