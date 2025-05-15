@@ -67,6 +67,8 @@ def gen(
         template = Template(template_name)
         dataset.template = template
         system_prompt = template.system
+        if system_prompt == "":
+            system_prompt = None
         logger.info(f"Using template {template_name}, system prompt:\n{system_prompt}")
     else:
         system_prompt = None
