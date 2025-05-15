@@ -3,6 +3,7 @@ import json
 import os
 import math
 import numpy as np
+import pandas as pd
 import pickle
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from typing import Any, ClassVar, Dict, List, Optional
 
 from src.inference.utils import GenerationConfig, GenerationResult
 from src.utils.logger import logger
+from src.utils.template import Template
 
 DEFAULT_GENERATION_CONFIG = GenerationConfig()
 
@@ -44,6 +46,7 @@ class Dataset(ABC):
     r"""Base class for all datasets."""
 
     name: ClassVar[str] = ""
+    template: Template = None
 
     def __init__(
         self,
@@ -64,11 +67,6 @@ class Dataset(ABC):
         # if not self.load_cache() or reload:
         #     self.load_tasks()
         #     self.save_cache()
-
-    @property
-    def system_prompt(self) -> Optional[str]:
-        r"""Get system prompt for the dataset."""
-        return None
 
     def load_cache(self) -> bool:
         r"""Load cached results for a task."""
@@ -104,11 +102,11 @@ class Dataset(ABC):
         raise NotImplementedError("Subclass must implement load_tasks method")
 
     @abstractmethod
-    def format_prompt(self, task: dict) -> str:
+    def format_prompt(self, question: str) -> str:
         r"""Format the prompt for a specific task.
 
         Args:
-            task: The task to format the prompt for
+            question: The question to format the prompt for
 
         Returns:
             Formatted prompt string
@@ -149,7 +147,7 @@ class Dataset(ABC):
         r"""Add a groundtruth to the dataset."""
         self.groundtruth[groundtruth.task_id] = groundtruth
 
-    def pass_at_k(self, n_samples: int, n_correct: int) -> float:
+    def pass_at_k(self, n_samples: int, n_correct: int, estimate: bool = True) -> float:
         r"""Calculate pass rate at k."""
         def _pass_at_k(n, c, k):
             """
@@ -167,12 +165,45 @@ class Dataset(ABC):
         k = n_samples
         is_power_of_2 = n_samples == 2 ** (int(math.log2(n_samples)))
         while k > 0:
-            # calculate pass @ k
-            pass_k = _pass_at_k(n_samples, n_correct, k)
-            passk_scores[f"{k=}"] = pass_k
-            # corner case: when N is not a power of 2
-            if not is_power_of_2 and k == n_samples:
-                k = 2 ** (int(math.log2(n_samples)))
+            if k == n_samples and not is_power_of_2:
+                if estimate:
+                    # Estimate pass@k for N is power of 2
+                    n_samples_full = 2 ** (int(math.log2(n_samples) + 1))
+                    estimate_correct = int(n_correct / n_samples * n_samples_full)
+                    k = n_samples_full
+                    pass_k = _pass_at_k(n_samples_full, estimate_correct, k)
+                    passk_scores[f"{k=}"] = pass_k
+                else:
+                    k = 2 ** (int(math.log2(n_samples)))
+                    pass_k = _pass_at_k(n_samples, n_correct, k)
+                    passk_scores[f"{k=}"] = pass_k
             else:
-                k = k // 2
+                pass_k = _pass_at_k(n_samples, n_correct, k)
+                passk_scores[f"{k=}"] = pass_k
+            k = k // 2
         return passk_scores
+
+    def extract_summary(self, response_df: pd.DataFrame, estimate: bool = True) -> pd.DataFrame:
+        df = response_df.groupby(['task_id']).agg(
+            n_samples=('task_id', 'count'),
+            n_correct=('correct', 'sum'),
+        )
+        task_list = []
+        passk_scores_per_task = []
+        for row_idx, row in df.iterrows():
+            n_samples = int(row['n_samples'])
+            n_correct = int(row['n_correct'])
+            passk_scores = self.pass_at_k(n_samples, n_correct)
+            task_list.append(row_idx)
+            passk_scores_per_task.append(passk_scores)
+        passk_scores_df = pd.DataFrame(passk_scores_per_task, index=task_list)
+        
+        # Add average passk scores
+        if not estimate:
+            passk_scores_df = passk_scores_df.loc[:, passk_scores_df.notna().all()]
+        passk_scores_df = df.join(passk_scores_df, how='inner')
+        passk_scores_df.loc['average'] = passk_scores_df.mean(axis=0)
+        logger.info(f"Summary on average:\n{passk_scores_df.loc['average']}")
+        
+        summary = passk_scores_df
+        return summary

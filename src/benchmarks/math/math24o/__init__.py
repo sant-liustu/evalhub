@@ -35,7 +35,7 @@ class Math24oDataset(MathDataset):
         self.task_dict = {}
         for i, item in enumerate(dataset):
             task_id = f"{self.name}/{split}/{item['extra_info']['index']}"
-            prompt = self.format_prompt(item)
+            prompt = self.format_prompt(item["prompt"][0]['content'].strip())
             answer = item["reward_model"]["ground_truth"]
             self.task_dict[task_id] = {
                 "prompt": prompt,
@@ -52,13 +52,3 @@ class Math24oDataset(MathDataset):
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)
-
-    def format_prompt(self, item: Dict[str, Any]) -> str:
-        r"""Format the prompt for Math24o task."""
-        question = item["prompt"][0]['content'].strip()
-        instruction_following = (
-            "Let's think step by step and output the final answer within \\boxed{}."
-        )
-
-        question += " " + instruction_following
-        return question

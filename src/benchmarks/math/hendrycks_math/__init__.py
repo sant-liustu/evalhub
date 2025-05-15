@@ -28,7 +28,7 @@ class HendrycksMathDataset(MathDataset):
         for i, item in enumerate(dataset):
             task = Task(
                 task_id=f"HENDRYCKS_MATH/{i}",
-                prompt=self.format_prompt(item),
+                prompt=self.format_prompt(item["problem"].strip()),
             )
             groundtruth = GroundTruth(
                 task_id=f"HENDRYCKS_MATH/{i}",
@@ -36,13 +36,3 @@ class HendrycksMathDataset(MathDataset):
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)
-
-    def format_prompt(self, item: Dict[str, Any]) -> str:
-        r"""Format the prompt for Hendrycks Math task."""
-        question = item["problem"].strip()
-        instruction_following = (
-            "Let's think step by step and output the final answer within \\boxed{}."
-        )
-
-        question += " " + instruction_following
-        return question

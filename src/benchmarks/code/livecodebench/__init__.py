@@ -295,8 +295,9 @@ class LiveCodeBenchDataset(CodeDataset):
         return None, None, None
 
     # Adapted from https://github.com/wasiahmad/livecodebench/blob/main/livecodebench/evaluate.py
-    def evaluate(self, solution: PathLike, output_dir: PathLike) -> Tuple[int, int, float]:
+    def evaluate(self, solution: PathLike) -> Tuple[int, int, float]:
         r"""Evaluate solutions using LiveCodeBench's evaluator."""
+        outputdir = Path(solution).parent
         if NEW_MODE:
             self.new_evaluate(solution, output_dir)
             return None, None, None

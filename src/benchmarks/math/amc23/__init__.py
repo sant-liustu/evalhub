@@ -34,7 +34,7 @@ class AMC23Dataset(MathDataset):
         self.task_dict = {}
         for _, item in enumerate(dataset):
             task_id = f"{self.name}/{split}/{item['id']}"
-            prompt = self.format_prompt(item)
+            prompt = self.format_prompt(item["question"].strip())
             answer = item["answer"]
             self.task_dict[task_id] = {
                 "prompt": prompt,
@@ -51,13 +51,3 @@ class AMC23Dataset(MathDataset):
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)
-
-    def format_prompt(self, item: Dict[str, Any]) -> str:
-        r"""Format the prompt for AMC23 task."""
-        question = item["question"].strip()
-        instruction_following = (
-            "Let's think step by step and output the final answer within \\boxed{}."
-        )
-
-        question += " " + instruction_following
-        return question

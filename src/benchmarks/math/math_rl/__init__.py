@@ -37,7 +37,7 @@ class MathRLDataset(MathDataset):
             task_id = f"{item['data_source']}/{item['split']}/{item['index']}"
             task = Task(
                 task_id=task_id,
-                prompt=self.format_prompt(item),
+                prompt=self.format_prompt(item['prompt'][0]['content']),
             )
             groundtruth = GroundTruth(
                 task_id=task_id,
@@ -45,7 +45,3 @@ class MathRLDataset(MathDataset):
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)
-
-    def format_prompt(self, item: Dict[str, Any]) -> str:
-        r"""Format the prompt for MathRL task."""
-        return item['prompt'][0]['content']

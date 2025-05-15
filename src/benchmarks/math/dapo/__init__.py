@@ -27,13 +27,6 @@ class DAPODataset(MathDataset):
             self.config[key] = value
         self.task_config = DAPO_TASK_CONFIG
 
-    # @property
-    # def system_prompt(self):
-    #     r"""Get system prompt for the dataset."""
-    #     # R1 template
-    #     system = """A conversation between User and Assistant. The User asks a question, and the Assistant solves it. The Assistant first thinks about the reasoning process in the mind and then provides the User with the answer. The reasoning processis enclosed within <think> </think> and answer is enclosed within <answer> </answer> tags, respectively, i.e., <think> reasoning process here </think> <answer> answer here </answer>.\nUser: {question}\nAssistant: <think>"""
-    #     return system
-
     def load_tasks(self):
         r"""Load tasks from DAPO dataset."""
         split = self.task_config["split"]
@@ -46,7 +39,7 @@ class DAPODataset(MathDataset):
         self.task_dict = {}
         for i, item in enumerate(dataset):
             task_id = f"{self.name}/{split}/{item['task_order']}"
-            prompt = self.format_prompt(item)
+            prompt = self.format_prompt(item["question"].strip())
             answer = item["ground_truth"]
             self.task_dict[task_id] = {
                 "prompt": prompt,
@@ -63,13 +56,3 @@ class DAPODataset(MathDataset):
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)
-
-    def format_prompt(self, item: Dict[str, Any]) -> str:
-        r"""Format the prompt for DAPO task."""
-        question = item["question"].strip()
-        instruction_following = (
-            "Let's think step by step and output the final answer within \\boxed{}."
-        )
-
-        question += " " + instruction_following
-        return question

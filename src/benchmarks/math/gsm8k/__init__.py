@@ -29,7 +29,7 @@ class GSM8KDataset(MathDataset):
         for i, item in enumerate(dataset):
             task = Task(
                 task_id=f"GSM8K/{i}",
-                prompt=self.format_prompt(item),
+                prompt=self.format_prompt(item["question"].strip()),
             )
             groundtruth = GroundTruth(
                 task_id=f"GSM8K/{i}",
@@ -37,16 +37,6 @@ class GSM8KDataset(MathDataset):
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)
-
-    def format_prompt(self, item: Dict[str, Any]) -> str:
-        r"""Format the prompt for GSM8K task."""
-        question = item["question"].strip()
-        instruction_following = (
-            "Let's think step by step and output the final answer within \\boxed{}."
-        )
-
-        question += " " + instruction_following
-        return question
 
     def check_correct(self, extracted_answer: str, ground_truth: str) -> bool:
         r"""Check if the extracted answer is correct."""

@@ -3,6 +3,7 @@ from typing import Optional
 from src.benchmarks import DATASET_MAP
 from src.inference.generator import LLMGenerator
 from src.utils.logger import logger
+from src.utils.template import Template
 
 
 def parse_sampling_params(sampling_params: dict) -> dict:
@@ -38,37 +39,43 @@ def gen(
     output_dir: str,
     sampling_params: dict,
     task_params: dict,
-    system_prompt: Optional[str] = None,
+    template_name: Optional[str] = None,
 ) -> None:
     r"""Generate results for a given model and dataset."""
     assert ds_name in DATASET_MAP, f"Dataset {ds_name} not supported for generation"
     dataset = DATASET_MAP[ds_name](name=ds_name)
     dataset.config["model_name"] = model
     logger.info(f"Output directory: {output_dir}")
+    
+    # Set sampling parameters
     for key, value in sampling_params.items():
         try:
             dataset.config[key] = value
         except KeyError:
             logger.warning(f"Parameter {key} not supported!")
+    
+    # Set task parameters
     for key, value in task_params.items():
         try:
             dataset.task_config[key] = value
         except KeyError:
             logger.warning(f"Parameter {key} not supported!")
-    logger.info(f"Successfully loaded {ds_name} task config: {dataset.task_config}, sampling_params: {dataset.config}")
+    logger.info(f"Successfully loaded {ds_name} task config: {dataset.task_config}, sampling_params: {dataset.config}")    
+    
+    # NOTE: This will override the system prompt in the dataset
+    if template_name is not None:
+        template = Template(template_name)
+        dataset.template = template
+        system_prompt = template.system
+        logger.info(f"Using template {template_name}, system prompt:\n{system_prompt}")
+    else:
+        system_prompt = None
+        logger.info("Using model default system prompt!")
+    
+    # Load tasks
     dataset.load_tasks()
     logger.info(f"Successfully loaded {ds_name} dataset, length: {len(dataset)}")
-    if system_prompt == "":
-        system_prompt = None
-    else:
-        system_prompt = system_prompt or dataset.system_prompt
-    # NOTE: This will override the system prompt in the dataset
-    if system_prompt:
-        logger.info(f"Using system prompt:\n{system_prompt}")
-    else:
-        logger.info("Not using system prompt!")
 
-    generator = LLMGenerator(dataset.config, system_prompt)
+    generator = LLMGenerator(dataset.config, system_prompt=system_prompt)
     results = generator.generate(dataset)
-    save_path = dataset.save(results, output_dir)
-    logger.info(f"Successfully saved results to {save_path}")
+    dataset.save(results, output_dir)

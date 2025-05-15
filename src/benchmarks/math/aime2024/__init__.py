@@ -5,6 +5,7 @@ from datasets import load_dataset
 from src.benchmarks.base import GroundTruth, Task
 from src.benchmarks.config import DATASET_HUB
 from src.benchmarks.math.base import MathDataset
+from src.utils.template import Template
 
 AIME2024_CONFIG = {
     "temperature": 0.6,
@@ -34,7 +35,7 @@ class AIME2024Dataset(MathDataset):
         self.task_dict = {}
         for _, item in enumerate(dataset):
             task_id = f"{self.name}/{split}/{item['id']}"
-            prompt = self.format_prompt(item)
+            prompt = self.format_prompt(item["problem"].strip())
             answer = item["answer"]
             self.task_dict[task_id] = {
                 "prompt": prompt,
@@ -51,13 +52,3 @@ class AIME2024Dataset(MathDataset):
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)
-
-    def format_prompt(self, item: Dict[str, Any]) -> str:
-        r"""Format the prompt for AIME2024 task."""
-        question = item["problem"].strip()
-        instruction_following = (
-            "Let's think step by step and output the final answer within \\boxed{}."
-        )
-
-        question += " " + instruction_following
-        return question

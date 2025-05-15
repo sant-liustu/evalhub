@@ -60,23 +60,17 @@ def run(model, tasks, output_dir, sampling_param, task_param, system_prompt):
 
 @cli.command()
 @click.option("--tasks", required=True, help="Tasks to evaluate on, separated by commas")
-@click.option("--solutions", required=True, help="Solutions to evaluate on, separated by commas")
-@click.option("--output-dir", required=True, help="Output directory")
-def eval(tasks, solutions, output_dir):
+@click.option("--responses", required=True, help="Responses to evaluate on, separated by commas")
+def eval(tasks, responses):
     r"""Evaluate the model on the tasks."""
     tasks = tasks.split(",")
-    solutions = solutions.split(",")
-    assert len(tasks) == len(solutions), "Number of tasks and solutions must be the same"
-    for task, solution in zip(tasks, solutions):
+    responses = responses.split(",")
+    assert len(tasks) == len(responses), "Number of tasks and responses must be the same"
+    for task, response in zip(tasks, responses):
         console.print(f"[bold green]Running evaluation on {task} task[/bold green]")
         assert task in EVALUATE_DATASETS, f"Dataset {task} is not supported for evaluation"
         dataset = DATASET_MAP[task](name=task)
-        correct, total, accuracy = dataset.evaluate(solution, output_dir)
-        if correct is not None and total is not None and accuracy is not None:
-            console.print(f"[bold green]Evaluation results for {task}:[/bold green]")
-            console.print(f"  [green]Correct:[/green] {correct}")
-            console.print(f"  [blue]Total:[/blue] {total}")
-            console.print(f"  [bold yellow]Accuracy:[/bold yellow] {accuracy}")
+        dataset.evaluate(response)
 
 
 @cli.command()

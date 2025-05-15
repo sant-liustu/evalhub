@@ -19,13 +19,20 @@ Call grade_answer(given_answer: str, ground_truth: str).
 FROM: https://github.com/openai/prm800k/blob/main/prm800k/grading/grader.py
 """
 import re
+import math
 import sympy
+import pandas as pd
 from pylatexenc import latex2text
 from sympy.parsing import sympy_parser
 import os
 from . import math_normalize, math_dapo, math_verify
 from .grader import math_equal
 from .math import compute_score as init_compute_score
+
+from pathos.multiprocessing import Pool
+from tqdm import tqdm
+
+from src.utils.utils import suppress_output
 
 # import math_normalize
 # from grader import math_equal
@@ -403,9 +410,6 @@ def match_answer(response):
     return is_matched, response
 
 
-import math
-
-
 def compute_score(model_output: str, ground_truth: str):
     original_model_output = model_output
     original_ground_truth = ground_truth
@@ -457,24 +461,23 @@ def compute_score(model_output: str, ground_truth: str):
 
     return is_correct, format_correctness, extracted_model_output, pass_verifier_code
 
-    # else:
-    #     # extract_answer with math_equal
-    #     answer_validate = answer is not None and len(answer) > 0 
-    #     qwen_extract_gt_answer = extract_answer(ground_truth) if answer_validate else extract_answer(ground_truth)
-    #     qwen_extract_model_answer = extract_answer(model_output)
-    #     methods = [
-    #         lambda: math_equal(qwen_extract_model_answer, qwen_extract_gt_answer, timeout=True),
-    #         lambda: grade_answer(qwen_extract_model_answer, qwen_extract_gt_answer),
-    #         lambda: qwen_math_equal(qwen_extract_model_answer, qwen_extract_gt_answer)
-    #     ]
-    #     is_correct_qwen_math_equal = False  # 默认值
-    #     for method in methods:
-    #         try:
-    #             is_correct_qwen_math_equal = method()
-    #             break 
-    #         except Exception:
-    #             continue
 
-    #     is_correct = is_correct or is_correct_qwen_math_equal
-    #     return is_correct, format_correctness, extracted_model_output
+def compute_score_silent(model_output: str, ground_truth: str):
+    with suppress_output():
+        return compute_score(model_output, ground_truth)
+
     
+def verify_math_responses(response_df, verbose=True):
+    if verbose:
+        compute_score_func = compute_score
+    else:
+        compute_score_func = compute_score_silent
+    
+    responses = list(zip(response_df['response'], response_df['ground_truth']))
+    with Pool() as pool:
+        results = list(tqdm(pool.starmap(compute_score_func, responses),
+                            total=len(responses), desc=f"Verify"))
+    
+    cols = ['correct', 'format_correct', 'extract_answer', 'verifier_code']
+    verify_df = pd.DataFrame(results, columns=cols)
+    return verify_df

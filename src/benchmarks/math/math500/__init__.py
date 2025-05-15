@@ -34,7 +34,7 @@ class Math500Dataset(MathDataset):
         self.task_dict = {}
         for i, item in enumerate(dataset):
             task_id = f"{self.name}/{split}/{i}"
-            prompt = self.format_prompt(item)
+            prompt = self.format_prompt(item["problem"].strip())
             answer = item["answer"]
             self.task_dict[task_id] = {
                 "prompt": prompt,
@@ -50,13 +50,3 @@ class Math500Dataset(MathDataset):
             )
             self.add_task(task)
             self.add_groundtruth(groundtruth)
-
-    def format_prompt(self, item: Dict[str, Any]) -> str:
-        r"""Format the prompt for Math500 task."""
-        question = item["problem"].strip()
-        instruction_following = (
-            "Let's think step by step and output the final answer within \\boxed{}."
-        )
-
-        question += " " + instruction_following
-        return question
