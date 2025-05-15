@@ -36,7 +36,7 @@ class Template:
         self.user_begin = self.template["user_begin"]
         self.user_end = self.template["user_end"]
 
-    def get_template(template_name: str) -> dict:
+    def get_template(self, template_name: str) -> dict:
         r"""Get the prompt template for a given model."""
         if template_name not in PROMPT_TEMPLATES:
             raise ValueError(f"Template {template_name} not found.")

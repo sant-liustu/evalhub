@@ -26,7 +26,7 @@ def cli():
 @click.option("--model", required=True, help="Model to evaluate")
 @click.option("--tasks", required=True, help="Tasks to evaluate on, separated by commas")
 @click.option("--output-dir", required=True, help="Output directory")
-@click.option("--system-prompt", help="System prompt for the model")
+@click.option("--template-name", default="qwen_math", help="Select template to customize system prompt and user prompt")
 # Advanced: support for arbitrary model parameters
 @click.option(
     "--sampling-param",
@@ -40,7 +40,7 @@ def cli():
     multiple=True,
     help="Additional sampling parameters in format: key=value",
 )
-def run(model, tasks, output_dir, sampling_param, task_param, system_prompt):
+def run(model, tasks, output_dir, sampling_param, task_param, template_name):
     r"""Run evaluation on a model with specified dataset."""
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     sampling_params = parse_sampling_params(sampling_param)
@@ -55,7 +55,7 @@ def run(model, tasks, output_dir, sampling_param, task_param, system_prompt):
     # Execute generation with model parameters
     for task in tasks.split(","):
         console.print(f"[bold green]Running evaluation on {task} task[/bold green]")
-        gen(model, task, output_dir, sampling_params, task_params, system_prompt)
+        gen(model, task, output_dir, sampling_params, task_params, template_name)
 
 
 @cli.command()
