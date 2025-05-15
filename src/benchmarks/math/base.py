@@ -49,6 +49,8 @@ class MathDataset(Dataset):
         )
         task_name = "-".join([self.name, task_params])
         model_name = self.config['model_name'].split('/')[-1]
+        if model_name.find('checkpoint') >= 0:
+            model_name = self.config['model_name'].split('/')[-2] + '_' + model_name
         sampling_params = "-".join(
             [f"{param}_{self.config[param]}" for param in SAMPLING_SAVE_PARAMS]
         )
