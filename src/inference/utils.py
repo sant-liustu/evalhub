@@ -114,12 +114,18 @@ class OpenAICompletion:
 
             if is_chat:
                 response = self.sync_client.chat.completions.create(messages=prompt, **params)
-                if response.choices[0].finish_reason == "length":  # FIXME: maybe hallucination
-                    logger.warning(f"Max tokens exceeded:\n{response.choices[0].message.content}")
-                return response.choices[0].message.content
+                completion = response.choices[0].message.content
+                finish_reason = response.choices[0].finish_reason
+                prompt_tokens = response.usage.prompt_tokens
+                completion_tokens = response.usage.completion_tokens
+                return completion, finish_reason, prompt_tokens, completion_tokens
             else:
                 response = self.sync_client.completions.create(prompt=prompt, **params)
-                return response.choices[0].text
+                completion = response.choices[0].text
+                finish_reason = response.choices[0].finish_reason
+                prompt_tokens = response.usage.prompt_tokens
+                completion_tokens = response.usage.completion_tokens
+                return completion, finish_reason, prompt_tokens, completion_tokens
 
         except Exception as e:
             logger.error(f"API call failed: {str(e)}")

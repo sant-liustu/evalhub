@@ -34,7 +34,7 @@ class LLMGenerator:
         while not is_ready and max_retries > 0:
             max_retries -= 1
             try:
-                response = self.client.sync_completion(
+                response, finish_reason, prompt_tokens, completion_tokens = self.client.sync_completion(
                     is_chat=self.config.is_chat,
                     model_name=self.config.model_name,
                     prompt=messages,
