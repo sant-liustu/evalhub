@@ -23,7 +23,7 @@ class GenerationResult:
     r"""Class for storing generation results."""
 
     task_id: str
-    responses: List[str]
+    responses: List[List[str]]
 
 
 @dataclass
@@ -139,7 +139,7 @@ class OpenAICompletion:
         stop: Optional[List[str]] = None,
         timeout: int = 1800,
         extra_body: Dict = None,
-    ) -> str:
+    ):
         r"""Execute a completion request, supporting both chat and text completion."""
         if stop is None:
             stop = DEFAULT_CHAT_STOP_TOKENS if is_chat else DEFAULT_TEXT_STOP_TOKENS
@@ -159,12 +159,18 @@ class OpenAICompletion:
 
             if is_chat:
                 response = await self.client.chat.completions.create(messages=prompt, **params)
-                # if response.choices[0].finish_reason == "length":  # FIXME: maybe hallucination
-                #     logger.warning(f"Max tokens exceeded:\n{response.choices[0].message.content}")
-                return response.choices[0].message.content
+                completion = response.choices[0].message.content
+                finish_reason = response.choices[0].finish_reason
+                prompt_tokens = response.usage.prompt_tokens
+                completion_tokens = response.usage.completion_tokens
+                return completion, finish_reason, prompt_tokens, completion_tokens
             else:
                 response = await self.client.completions.create(prompt=prompt, **params)
-                return response.choices[0].text
+                completion = response.choices[0].text
+                finish_reason = response.choices[0].finish_reason
+                prompt_tokens = response.usage.prompt_tokens
+                completion_tokens = response.usage.completion_tokens
+                return completion, finish_reason, prompt_tokens, completion_tokens
 
         except Exception as e:
             logger.error(f"API call failed: {str(e)}")

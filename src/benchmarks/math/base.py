@@ -69,9 +69,10 @@ class MathDataset(Dataset):
             task_id = sample.task_id
             prompt = self.task_dict[task_id]['prompt']
             groundtruth = self.task_dict[task_id]['groundtruth']
-            for response in sample.responses:
-                all_responses.append([task_id, prompt, response, groundtruth])
-        response_df = pd.DataFrame(all_responses, columns=["task_id", "prompt", "response", "ground_truth"])
+            for res in sample.responses:
+                response, finish_reason, prompt_tokens, completion_tokens = res
+                all_responses.append([task_id, prompt, response, finish_reason, prompt_tokens, completion_tokens, groundtruth])
+        response_df = pd.DataFrame(all_responses, columns=["task_id", "prompt", "response", "finish_reason", "prompt_tokens", "completion_tokens", "ground_truth"])
         response_df.to_parquet(response_save_path, index=False)
         logger.info(f"Saved responses to {response_save_path}")
         

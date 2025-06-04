@@ -17,7 +17,7 @@ PROMPT_TEMPLATES = {
     "dapo_math": {
         "system": "You are a helpful assistant.",
         "user_begin": "Solve the following math problem step by step. The last line of your response should be of the form Answer: $Answer (without quotes) where $Answer is the answer to the problem.\n\n",
-        "user_end": "\n\nRemember to put your answer on its own line after \\'Answer:\\'."
+        "user_end": "\n\nRemember to put your answer on its own line after \"Answer:\"."
     }
 }
 

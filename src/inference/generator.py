@@ -70,7 +70,7 @@ class LLMGenerator:
         )
 
         try:
-            response = await self.client.completion(
+            response, finish_reason, prompt_tokens, completion_tokens = await self.client.completion(
                 is_chat=self.config.is_chat,
                 model_name=self.config.model_name,
                 prompt=messages,
@@ -82,10 +82,10 @@ class LLMGenerator:
                 stop=self.config.stop,
                 timeout=self.config.timeout,
             )
-            return (task_id, sample_id, response)
+            return (task_id, sample_id, response, finish_reason, prompt_tokens, completion_tokens)
         except Exception as e:
             logger.error(f"Error processing task {task_id} sample {sample_id}: {str(e)}")
-            return (task_id, sample_id, None)
+            return (task_id, sample_id, None, None, 0, 0)
 
     async def generate_async(self, dataset: Dataset) -> List[GenerationResult]:
         r"""High-level asynchronous generation interface."""
@@ -115,7 +115,7 @@ class LLMGenerator:
                     return await coro
 
             for future in asyncio.as_completed([bounded_task(coro) for coro in all_coroutines]):
-                task_id, sample_id, response = await future
+                task_id, sample_id, response, finish_reason, prompt_tokens, completion_tokens = await future
 
                 completed_samples += 1
                 progress.update(
@@ -124,7 +124,7 @@ class LLMGenerator:
                 )
 
                 if response:
-                    results_dict[task_id].append(response)
+                    results_dict[task_id].append([response, finish_reason, prompt_tokens, completion_tokens])
                     if task_id not in completed_tasks and len(results_dict[task_id]) >= 1:
                         completed_tasks.add(task_id)
                         progress.update(
