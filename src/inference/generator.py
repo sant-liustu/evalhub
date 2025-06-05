@@ -38,8 +38,8 @@ class LLMGenerator:
                     is_chat=self.config.is_chat,
                     model_name=self.config.model_name,
                     prompt=messages,
-                    temperature=0,
-                    max_tokens=10
+                    temperature=0.6,
+                    max_tokens=32
                 )
                 if response is None or len(response) == 0:
                     is_ready = False
