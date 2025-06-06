@@ -78,6 +78,11 @@ def gen(
     dataset.load_tasks()
     logger.info(f"Successfully loaded {ds_name} dataset, length: {len(dataset)}")
 
+    # Check if task has been done
+    if dataset.task_finish(output_dir):
+        logger.info(f"Task {ds_name} has been done, skip generation.")
+        return
+
     generator = LLMGenerator(dataset.config, system_prompt=system_prompt)
     results = generator.generate(dataset)
     dataset.save(results, output_dir)

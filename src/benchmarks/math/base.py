@@ -58,6 +58,13 @@ class MathDataset(Dataset):
         os.makedirs(save_path.parent, exist_ok=True)
         return save_path
 
+    def task_finish(self, output_dir: PathLike) -> bool:
+        response_save_path = self.get_save_path(output_dir, "response.parquet")
+        if response_save_path.exists():
+            logger.info(f"Response file already exists: {response_save_path}")
+            return True
+        return False
+
     def save(self, results: List[GenerationResult], output_dir: PathLike) -> None:
         r"""Save raw and processed results to a file."""
         os.makedirs(output_dir, exist_ok=True)
