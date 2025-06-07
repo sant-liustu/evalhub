@@ -12,4 +12,5 @@ DATASET_HUB = {
     "minerva": "math-ai/minervamath",
     "bigcodebench": "bigcode/bigcodebench",
     "olymmath": "RUC-AIBOX/OlymMATH",
+    "olympiadbench": "Hothan/OlympiadBench",
 }

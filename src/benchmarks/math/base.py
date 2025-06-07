@@ -99,6 +99,8 @@ class MathDataset(Dataset):
         
         # Load responses
         response_df = pd.read_parquet(response)
+        duplicate_cols = ['correct', 'extracted_answer']
+        response_df = response_df.drop(columns=duplicate_cols, errors='ignore')
         logger.info(f"Loaded responses from {response}")
         
         # Evaluate responses
