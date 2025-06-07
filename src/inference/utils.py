@@ -94,7 +94,7 @@ class OpenAICompletion:
         stop: Optional[List[str]] = None,
         timeout: int = 1800,
         extra_body: Dict = None,
-    ) -> str:
+    ):
         r"""Execute a completion request, supporting both chat and text completion."""
         if stop is None:
             stop = DEFAULT_CHAT_STOP_TOKENS if is_chat else DEFAULT_TEXT_STOP_TOKENS
@@ -129,7 +129,7 @@ class OpenAICompletion:
 
         except Exception as e:
             logger.error(f"API call failed: {str(e)}")
-            return ""
+            return "", None, None, None
 
 
     async def completion(
@@ -180,4 +180,4 @@ class OpenAICompletion:
 
         except Exception as e:
             logger.error(f"API call failed: {str(e)}")
-            return ""
+            return "", None, None, None
