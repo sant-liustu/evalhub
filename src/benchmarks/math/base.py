@@ -93,7 +93,7 @@ class MathDataset(Dataset):
         if file_name.find("_response") >= 0:
             save_name = file_name.split("_response")[0]
         else:
-            save_name = file_name
+            save_name = file_name.split('.parquet')[0]
         eval_save_path = os.path.join(output_dir, f"{save_name}_eval.parquet")
         summary_save_path = os.path.join(output_dir, f"{save_name}_summary.parquet")
         

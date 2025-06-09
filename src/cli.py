@@ -8,6 +8,7 @@ from rich.table import Table
 
 from src.benchmarks import DATASET_MAP, EVALUATE_DATASETS, THIRD_PARTY_DATASETS
 from src.benchmarks.config import DATASET_HUB
+from src.benchmarks.math.base import MathDataset
 from src.gen import gen, parse_sampling_params
 from src.inference.utils import GenerationConfig
 from src.view import view_results
@@ -59,18 +60,20 @@ def run(model, tasks, output_dir, sampling_param, task_param, template_name):
 
 
 @cli.command()
-@click.option("--tasks", required=True, help="Tasks to evaluate on, separated by commas")
+@click.option("--tasks", default="math")
 @click.option("--responses", required=True, help="Responses to evaluate on, separated by commas")
 def eval(tasks, responses):
     r"""Evaluate the model on the tasks."""
     tasks = tasks.split(",")
     responses = responses.split(",")
-    assert len(tasks) == len(responses), "Number of tasks and responses must be the same"
     for task, response in zip(tasks, responses):
-        console.print(f"[bold green]Running evaluation on {task} task[/bold green]")
-        assert task in EVALUATE_DATASETS, f"Dataset {task} is not supported for evaluation"
-        dataset = DATASET_MAP[task](name=task)
-        dataset.evaluate(response)
+        console.print(f"[bold green]Running evaluation on {response} [/bold green]")
+        # Only support math evaluation for now
+        if task == 'math':
+            dataset = MathDataset()
+            dataset.evaluate(response)
+        else:
+            raise ValueError(f"Task {task} is not supported for evaluation. Only 'math' is supported currently.")
 
 
 @cli.command()
