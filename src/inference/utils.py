@@ -92,7 +92,7 @@ class OpenAICompletion:
         frequency_penalty: float = 0,
         presence_penalty: float = 0,
         stop: Optional[List[str]] = None,
-        timeout: int = 1800,
+        timeout: int = 3600,
         extra_body: Dict = None,
     ):
         r"""Execute a completion request, supporting both chat and text completion."""
@@ -143,7 +143,7 @@ class OpenAICompletion:
         frequency_penalty: float = 0,
         presence_penalty: float = 0,
         stop: Optional[List[str]] = None,
-        timeout: int = 1800,
+        timeout: int = 3600,
         extra_body: Dict = None,
     ):
         r"""Execute a completion request, supporting both chat and text completion."""
