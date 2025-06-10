@@ -4,6 +4,11 @@ PROMPT_TEMPLATES = {
         "user_begin": "",
         "user_end": "Let's think step by step and output the final answer within \\boxed{}."
     },
+    "qwen_math_cot": {
+        "system": "Please reason step by step, and put your final answer within \\boxed{}.",
+        "user_begin": "",
+        "user_end": ""
+    },
     "deepseek_math": {
         "system": "",
         "user_begin": "",
