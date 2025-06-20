@@ -16,3 +16,4 @@ pylatexenc
 evalplus
 pathos
 math-verify
+transformers==4.52.4
