@@ -39,7 +39,7 @@ class GenerationConfig:
     presence_penalty: float = 0
     n_samples: int = 1
     num_workers: int = 1024
-    timeout: int = 1800
+    timeout: int = 3600
     stop: List[str] = None
     base_url: str = "http://localhost:30000/v1"
     api_key: str = "EMPTY"
