@@ -13,7 +13,7 @@ from src.benchmarks.math.math_rl import MathRLDataset
 from src.benchmarks.math.dapo import DAPODataset
 from src.benchmarks.math.math24o import Math24oDataset
 from src.benchmarks.math.olympiadbench import OlympiadBenchDataset
-from src.benchmarks.math.skywork_or1 import SkyworkOR1Dataset
+from src.benchmarks.math.skyworkor1 import SkyworkOR1Dataset
 
 DATASET_MAP = {
     "humaneval": HumanEvalDataset,
