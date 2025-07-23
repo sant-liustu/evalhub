@@ -370,6 +370,15 @@ def _last_boxed_only_string(string):
 
 def match_answer(response):
     is_matched = False
+    
+    # Find boxed
+    # Update 0723: If there is a boxed answer, we only return the last boxed answer directly
+    ans_boxed = _last_boxed_only_string(response)
+    if ans_boxed:
+        is_matched = True
+        response = ans_boxed
+        return is_matched, response
+    
     for ans_marker in ['answer:', "answer is", "answers are"]:
         ans_idx = response.lower().rfind(ans_marker)
         if ans_idx != -1:
@@ -385,12 +394,6 @@ def match_answer(response):
             response = response[:ans_idx].strip()
             if response.endswith("\n"):
                 response = response[:-2]
-
-    # Find boxed
-    ans_boxed = _last_boxed_only_string(response)
-    if ans_boxed:
-        is_matched = True
-        response = ans_boxed
 
     if ". " in response:
         dot_idx = response.lower().rfind(". ")
